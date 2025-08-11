@@ -1,0 +1,559 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚠ Colapso del Sistema</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Courier New', monospace;
+      background-color: #000;
+      color: #0f0;
+      height: 100%;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(0, 20, 0, 0.9) 0%, rgba(0, 0, 0, 0.95) 100%);
+      color: #00ff00;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 2rem;
+      cursor: pointer;
+      z-index: 9999;
+      animation: pulse 2s infinite, scanlines 1s linear infinite;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #overlay::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(rgba(0, 255, 0, 0.05) 50%, transparent 50%);
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; text-shadow: 0 0 10px #0f0; }
+      50% { opacity: 0.7; text-shadow: 0 0 20px #0f0; }
+    }
+
+    @keyframes scanlines {
+      from { background-position: 0 0; }
+      to { background-position: 0 4px; }
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 1.2em;
+      background: #00ff00;
+      margin-left: 5px;
+      animation: cursorBlink 1s infinite, cursorPulse 2s infinite;
+      vertical-align: middle;
+      box-shadow: 0 0 10px #0f0;
+    }
+
+    @keyframes cursorBlink {
+      0%, 50% { opacity: 1; }
+      50.1%, 100% { opacity: 0; }
+    }
+
+    @keyframes cursorPulse {
+      0%, 100% { box-shadow: 0 0 10px #0f0; }
+      50% { box-shadow: 0 0 20px #0f0; }
+    }
+
+    #terminal {
+      white-space: pre-wrap;
+      padding: 20px;
+      font-size: 1.2rem;
+      max-width: 800px;
+      margin: auto;
+      z-index: 10;
+      position: relative;
+      text-shadow: 0 0 5px #0f0;
+      background: rgba(0, 10, 0, 0.3);
+      border: 1px solid rgba(0, 255, 0, 0.2);
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.1);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    #terminal::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, #0f0, transparent);
+      animation: terminalScan 3s linear infinite;
+    }
+
+    @keyframes terminalScan {
+      0% { top: 0; opacity: 0; }
+      5% { opacity: 1; }
+      95% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    #alert {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      animation: glitchShake 0.15s infinite;
+      z-index: 10;
+      position: relative;
+      background: rgba(0, 0, 0, 0.7);
+      text-align: center;
+    }
+
+    .glitch {
+      font-size: 3rem;
+      color: #f00;
+      animation: glitchText 0.3s infinite, glitchDistort 2s infinite;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      position: relative;
+      padding: 20px;
+      border: 2px solid #f00;
+      box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+    }
+
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+    }
+
+    .glitch::before {
+      left: 2px;
+      text-shadow: -2px 0 #0ff;
+      clip: rect(44px, 450px, 56px, 0);
+      animation: glitch-anim 5s infinite linear alternate-reverse;
+    }
+
+    .glitch::after {
+      left: -2px;
+      text-shadow: -2px 0 #f0f;
+      clip: rect(44px, 450px, 56px, 0);
+      animation: glitch-anim2 5s infinite linear alternate-reverse;
+    }
+
+    @keyframes glitch-anim {
+      0% { clip: rect(31px, 9999px, 94px, 0); }
+      10% { clip: rect(112px, 9999px, 76px, 0); }
+      20% { clip: rect(85px, 9999px, 77px, 0); }
+      30% { clip: rect(27px, 9999px, 97px, 0); }
+      40% { clip: rect(64px, 9999px, 98px, 0); }
+      50% { clip: rect(61px, 9999px, 85px, 0); }
+      60% { clip: rect(99px, 9999px, 114px, 0); }
+      70% { clip: rect(34px, 9999px, 115px, 0); }
+      80% { clip: rect(98px, 9999px, 129px, 0); }
+      90% { clip: rect(43px, 9999px, 96px, 0); }
+      100% { clip: rect(82px, 9999px, 64px, 0); }
+    }
+
+    @keyframes glitch-anim2 {
+      0% { clip: rect(65px, 9999px, 119px, 0); }
+      10% { clip: rect(79px, 9999px, 66px, 0); }
+      20% { clip: rect(24px, 9999px, 15px, 0); }
+      30% { clip: rect(25px, 9999px, 99px, 0); }
+      40% { clip: rect(54px, 9999px, 111px, 0); }
+      50% { clip: rect(65px, 9999px, 73px, 0); }
+      60% { clip: rect(104px, 9999px, 37px, 0); }
+      70% { clip: rect(65px, 9999px, 73px, 0); }
+      80% { clip: rect(2px, 9999px, 35px, 0); }
+      90% { clip: rect(84px, 9999px, 40px, 0); }
+      100% { clip: rect(88px, 9999px, 123px, 0); }
+    }
+
+    @keyframes glitchText {
+      0% { text-shadow: 2px 0 red, -2px 0 cyan; }
+      50% { text-shadow: -2px 0 red, 2px 0 cyan; }
+      100% { text-shadow: 2px 0 red, -2px 0 cyan; }
+    }
+
+    @keyframes glitchDistort {
+      0%, 100% { transform: translate(0); }
+      20% { transform: translate(-2px, 2px); }
+      40% { transform: translate(-2px, -2px); }
+      60% { transform: translate(2px, 2px); }
+      80% { transform: translate(2px, -2px); }
+    }
+
+    @keyframes glitchShake {
+      0% { transform: translate(1px, 1px); }
+      50% { transform: translate(-2px, 2px); }
+      100% { transform: translate(1px, -2px); }
+    }
+
+    #countdown {
+      font-size: 2rem;
+      margin-top: 1rem;
+      font-weight: bold;
+      animation: glitchText 0.3s infinite, countdownPulse 1s infinite alternate;
+      padding: 15px;
+      background: rgba(255, 0, 0, 0.1);
+      border-radius: 5px;
+      margin-top: 30px;
+    }
+
+    @keyframes countdownPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.1); }
+    }
+
+    .fragmented {
+      animation: fragment 0.5s forwards;
+    }
+
+    @keyframes fragment {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.5) rotate(10deg); }
+    }
+
+    #warning-line {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(to right, transparent, #f00, transparent);
+      box-shadow: 0 0 10px #f00;
+      z-index: 100;
+      animation: warningFlash 0.5s infinite alternate;
+    }
+
+    @keyframes warningFlash {
+      from { opacity: 0.3; }
+      to { opacity: 1; }
+    }
+
+    .explosion {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, rgba(255,0,0,0.8) 0%, rgba(0,0,0,0) 70%);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #subtitle {
+      position: fixed;
+      bottom: 20px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      color: #f00;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: opacity 1s;
+      z-index: 1001;
+      text-shadow: 0 0 5px #000;
+    }
+
+    #loading-bar {
+      width: 0%;
+      height: 4px;
+      background: linear-gradient(to right, #0f0, #f00);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      transition: width 0.1s linear;
+      box-shadow: 0 0 10px #0f0;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <div id="loading-bar"></div>
+  <div id="warning-line"></div>
+
+  <div id="overlay">
+    <div>⚠ ADVERTENCIA DE SEGURIDAD ⚠</div>
+    <div style="font-size: 1.2rem; margin-top: 20px;">Sistema de alto riesgo - Nivel de amenaza: HR13</div>
+    <div style="margin-top: 40px;">🕶️ Clic para continuar <span class="cursor"></span></div>
+  </div>
+
+  <div id="terminal"><span id="terminal-text"></span></div>
+
+  <div id="alert">
+    <div class="glitch" data-text="⚠️ SISTEMA EN RIESGO: HR13 ⚠️">⚠️ SISTEMA EN RIESGO: HR13 ⚠️</div>
+    <div id="countdown">Preparando colapso...</div>
+  </div>
+
+  <div id="subtitle">Esto fue una broma... ¿o no? Que tengas un buen día ☀️</div>
+
+  <!-- Sonidos mejorados -->
+  <audio id="startSound" src="https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3"></audio>
+  <audio id="matrixSound" src="https://assets.mixkit.co/sfx/preview/mixkit-ominous-drone-227.mp3" loop></audio>
+  <audio id="typingSound" src="https://assets.mixkit.co/sfx/preview/mixkit-fast-typing-on-keyboard-2544.mp3"></audio>
+  <audio id="collapseSound" src="https://assets.mixkit.co/sfx/preview/mixkit-explosion-impact-1684.mp3"></audio>
+  <audio id="countdownSound" src="https://assets.mixkit.co/sfx/preview/mixkit-sci-fi-countdown-938.mp3"></audio>
+  <audio id="glitchSound" src="https://assets.mixkit.co/sfx/preview/mixkit-unstable-connection-glitch-2388.mp3"></audio>
+  <audio id="explosionSound" src="https://assets.mixkit.co/sfx/preview/mixkit-bomb-explosion-1660.mp3"></audio>
+
+  <script>
+    // Configuración inicial
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // Efecto Matrix mejorado
+    const letters = "01HR13アカサタナハマヤラワABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&/()=?".split("");
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+    const matrixColors = ['#0f0', '#0f5', '#0a0', '#5f0'];
+    let matrixIntensity = 0.05;
+
+    function drawMatrix() {
+      ctx.fillStyle = `rgba(0, 0, 0, ${matrixIntensity})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = `${fontSize}px monospace`;
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+        const colorIndex = Math.floor(Math.random() * matrixColors.length);
+        ctx.fillStyle = matrixColors[colorIndex];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+          // Ocasionalmente dibujar un caracter más grande
+          if (Math.random() > 0.95) {
+            ctx.font = `${fontSize * 1.5}px monospace`;
+            ctx.fillStyle = '#f00';
+            ctx.fillText('⚠', i * fontSize, fontSize);
+            ctx.font = `${fontSize}px monospace`;
+          }
+        }
+        drops[i]++;
+      }
+    }
+
+    const matrixInterval = setInterval(drawMatrix, 50);
+    const matrixSound = document.getElementById("matrixSound");
+    matrixSound.volume = 0.3;
+
+    // Elementos del DOM
+    const overlay = document.getElementById("overlay");
+    const terminalTextEl = document.getElementById("terminal-text");
+    const terminalEl = document.getElementById("terminal");
+    const alertEl = document.getElementById("alert");
+    const countdownEl = document.getElementById("countdown");
+    const subtitleEl = document.getElementById("subtitle");
+    const warningLine = document.getElementById("warning-line");
+    const loadingBar = document.getElementById("loading-bar");
+
+    // Sonidos
+    const startSound = document.getElementById("startSound");
+    const typingSound = document.getElementById("typingSound");
+    const collapseSound = document.getElementById("collapseSound");
+    const countdownSound = document.getElementById("countdownSound");
+    const glitchSound = document.getElementById("glitchSound");
+    const explosionSound = document.getElementById("explosionSound");
+
+    // Configurar volumen
+    startSound.volume = 0.7;
+    typingSound.volume = 0.2;
+    collapseSound.volume = 0.8;
+    countdownSound.volume = 0.6;
+    glitchSound.volume = 0.5;
+    explosionSound.volume = 1.0;
+
+    // Texto del terminal con más detalle
+    const terminalLines = [
+      "> Conectando al servidor principal...",
+      "  Autenticando usuario: ROOT_ACCESS",
+      "  Verificando credenciales...",
+      "  Acceso concedido. Nivel: ADMIN",
+      "> Analizando sistema...",
+      "  Escaneando puertos...",
+      "  Detectando vulnerabilidades...",
+      "  Vulnerabilidades encontradas: 13 [CRÍTICAS]",
+      "> Iniciando secuencia de ataque...",
+      "  Descargando datos confidenciales...",
+      "  [██████████████████] 100%",
+      "  ¡ERROR! Sistema colapsando...",
+      "  ¡¡¡ADVERTENCIA: INTRUSIÓN DETECTADA!!!",
+      "  HR13 ha tomado el control del sistema",
+      "  NO intentes reiniciar...",
+      "  Iniciando protocolo de autodestrucción..."
+    ];
+
+    let lineIndex = 0;
+    let charIndex = 0;
+    let loadingProgress = 0;
+
+    // Iniciar experiencia
+    overlay.addEventListener("click", () => {
+      overlay.style.animation = "fadeOut 1s forwards";
+      startSound.play();
+      matrixSound.play();
+      
+      setTimeout(() => {
+        overlay.style.display = "none";
+        typeNextChar();
+        
+        // Barra de progreso simulada
+        const loadingInterval = setInterval(() => {
+          loadingProgress += Math.random() * 5;
+          loadingBar.style.width = `${Math.min(loadingProgress, 100)}%`;
+          
+          if (loadingProgress >= 100) {
+            clearInterval(loadingInterval);
+            loadingBar.style.backgroundColor = "#f00";
+          }
+        }, 200);
+      }, 1000);
+    }, { once: true });
+
+    function typeNextChar() {
+      if (lineIndex < terminalLines.length) {
+        if (charIndex === 0) {
+          // Reproducir sonido de teclado al inicio de cada línea
+          typingSound.currentTime = 0;
+          typingSound.play();
+        }
+        
+        if (charIndex < terminalLines[lineIndex].length) {
+          terminalTextEl.textContent += terminalLines[lineIndex][charIndex];
+          charIndex++;
+          
+          // Ajustar velocidad de escritura aleatoriamente
+          const speed = Math.random() * 30 + 20;
+          setTimeout(typeNextChar, speed);
+        } else {
+          terminalTextEl.textContent += "\n";
+          lineIndex++;
+          charIndex = 0;
+          
+          // Pausa aleatoria entre líneas
+          const pause = Math.random() * 500 + 100;
+          setTimeout(typeNextChar, pause);
+        }
+      } else {
+        setTimeout(showAlert, 1500);
+      }
+    }
+
+    function showAlert() {
+      terminalEl.classList.add("fragmented");
+      glitchSound.play();
+      
+      setTimeout(() => {
+        terminalEl.style.display = "none";
+        alertEl.style.display = "flex";
+        collapseSound.play();
+        warningLine.style.animation = "warningFlash 0.2s infinite";
+        
+        // Efecto de vibración si está disponible
+        if (navigator.vibrate) {
+          navigator.vibrate([200, 100, 200, 100, 200, 100, 500]);
+        }
+        
+        startCountdown(10);
+      }, 500);
+    }
+
+    function startCountdown(seconds) {
+      let count = seconds;
+      countdownEl.textContent = `COLAPSO EN: ${count}`;
+      countdownSound.play();
+      
+      const interval = setInterval(() => {
+        count--;
+        countdownEl.textContent = `COLAPSO EN: ${count}`;
+        
+        // Aumentar intensidad del efecto Matrix
+        matrixIntensity = Math.min(0.15, matrixIntensity + 0.01);
+        
+        // Efecto de glitch aleatorio
+        if (Math.random() > 0.7) {
+          alertEl.style.animation = "none";
+          setTimeout(() => {
+            alertEl.style.animation = "glitchShake 0.15s infinite";
+          }, 50);
+        }
+        
+        if (count <= 0) {
+          clearInterval(interval);
+          countdownEl.textContent = "💥 ¡SISTEMA DESTRUIDO!";
+          
+          // Efecto de explosión final
+          document.body.style.background = "black";
+          document.body.style.color = "red";
+          ctx.fillStyle = "rgba(255, 0, 0, 0.3)";
+          matrixIntensity = 0.3;
+          
+          // Crear efecto de explosión
+          const explosion = document.createElement("div");
+          explosion.className = "explosion";
+          document.body.appendChild(explosion);
+          
+          explosionSound.play();
+          
+          // Animación de explosión
+          setTimeout(() => {
+            explosion.style.opacity = "1";
+            explosion.style.transition = "opacity 0.5s";
+          }, 100);
+          
+          setTimeout(() => {
+            explosion.style.opacity = "0";
+          }, 1000);
+          
+          // Mostrar mensaje final
+          setTimeout(() => {
+            subtitleEl.style.opacity = "1";
+          }, 2000);
+          
+          // Redirección opcional
+          setTimeout(() => {
+            // window.location.href = "https://hr13hacked.com/404";
+          }, 6000);
+        }
+      }, 1000);
+    }
+
+    // Efecto de resize
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
